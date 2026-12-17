@@ -16,7 +16,7 @@ try{
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if(message.type()==='error')errors.push(message.text())});
   page.on('request',request=>{if(request.resourceType()==='script')scripts.add(request.url())});
-  await page.route('https://discord.com/api/guilds/*/widget.json',route=>route.fulfill({json:{id:'1550007780079829022',name:'Exalted',presence_count:1,channels:[{name:'Community Lounge',position:1}],members:[{username:'Labris',status:'online'}],instant_invite:null}}));
+  await page.route('https://discord.com/api/guilds/*/widget.json',route=>route.fulfill({json:{id:'1563369754108895284',name:'Exalted',presence_count:1,channels:[{name:'Community Lounge',position:1}],members:[{username:'Labris',status:'online'}],instant_invite:null}}));
   await page.addInitScript(value=>localStorage.setItem('exalted-renderer-v1',value),backend);
   await page.goto(server.resolvedUrls.local[0]+edition);
   await page.waitForFunction(()=>['ready','error'].includes(document.documentElement.dataset.appState),null,{timeout:120000});

@@ -44,7 +44,7 @@ function recordCollection(scene,onPopupOpen,onPopupClose){
     document.querySelector('.header-right').append(status);state.status=status;
     const popup=document.createElement('dialog');popup.id='collection-complete';
     popup.setAttribute('aria-labelledby','collection-complete-title');
-    popup.innerHTML='<button type="button" class="collection-close" aria-label="Close">×</button><h2 id="collection-complete-title">Contragulations!</h2><p>You collected the full Exalted article.</p><button type="button" class="primary">Read article (demo button)</button>';
+    popup.innerHTML='<button type="button" class="collection-close" aria-label="Close">×</button><h2 id="collection-complete-title">Congratulations!</h2><p>You collected the full Exalted article.</p><button type="button" class="primary">Read article (demo button)</button>';
     state.popup=popup;document.body.append(popup);
     popup.querySelector('.collection-close').onclick=()=>popup.close();
     let startedOutside=false;

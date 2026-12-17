@@ -42,7 +42,7 @@ import {createRenderer,renderingSamples} from './renderer.js';
 import {createKeyboardNavigation} from './keyboard-navigation.js';
 import {createEntrancePortal} from './entrance-portal.js';
 import {createHubPortal} from './hub-portal.js';
-import {loadingPhase,finishLoading} from './loading.js';
+import {loadingPhase,finishLoading,startSceneRendering} from './loading.js';
 
 const $=s=>document.querySelector(s);
 function startupError(error){console.error(error);document.documentElement.dataset.appState='error';$('#error').hidden=false}
@@ -395,19 +395,20 @@ async function start(){
  // ready, then let a complete rendered frame reach the canvas before revealing UI.
  visuals.ready.then(async()=>{
   await loadingPhase('compiling pipelines',.78);
-  await scene.whenReadyAsync();
+  // Cold loads fetch shader modules asynchronously. Include mirror/probe
+  // render targets, and do not render while these resources are still compiling.
+  await scene.whenReadyAsync(true);
   await loadingPhase('warming render targets',.92);
-  scene.onAfterRenderObservable.addOnce(()=>{
-   finishLoading().then(()=>{
-   document.documentElement.dataset.appState='ready';
-   $('#loading').classList.add('done');$('#loading').setAttribute('aria-hidden','true');
-   // Camera keyboard events are delivered only to the focused input canvas.
-   // Preserve focus if the visitor has already started interacting with a control.
-   if(document.activeElement===document.body)resumeNavigation();
-   }).catch(startupError);
-  });
+  await startSceneRendering(scene,engine,startupError);
+  await finishLoading();
+  if(document.documentElement.dataset.appState==='error')return;
+  document.documentElement.dataset.appState='ready';
+  $('#loading').classList.add('done');$('#loading').setAttribute('aria-hidden','true');
+  // Camera keyboard events are delivered only to the focused input canvas.
+  // Preserve focus if the visitor has already started interacting with a control.
+  if(document.activeElement===document.body)resumeNavigation();
  }).catch(startupError);
- engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());
+ window.addEventListener('resize',()=>engine.resize());
  // Exposed read-only diagnostics and inspection helpers for browser QA.
  window.hall={scene,camera,frames,articles,setView,openArticle,engine,rendererInfo,pipeline,columnLights,columnLightCluster,lightingDebug,windowGlass,visuals,lanterns,atmosphere,entrancePortal,hubPortal,rearGroundFog,htmlVitrine,discordVitrine,pdfViewer,paperSheet,get qualityProfile(){return visuals.getProfile()},get renderMetrics(){return visuals.getMetrics()}};
 }

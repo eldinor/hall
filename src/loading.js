@@ -14,3 +14,25 @@ export async function finishLoading(){
  await loadingPhase('ready',1);
  await new Promise(resolve=>setTimeout(resolve,360));
 }
+
+// Resolve after endFrame, when the engine has submitted the first scene frame.
+// An exception must stop the loop and reject startup, rather than strand the
+// loader waiting for an onAfterRender notification that will never arrive.
+export function startSceneRendering(scene,engine,onError){
+ return new Promise((resolve,reject)=>{
+  let submitted=false,failed=false;
+  const completed=engine.onEndFrameObservable.addOnce(()=>{
+   if(!failed){submitted=true;resolve()}
+  });
+  const render=()=>{
+   try{scene.render()}
+   catch(error){
+    failed=true;
+    engine.stopRenderLoop(render);
+    engine.onEndFrameObservable.remove(completed);
+    if(submitted)onError(error);else reject(error);
+   }
+  };
+  engine.runRenderLoop(render);
+ });
+}

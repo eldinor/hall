@@ -22,7 +22,7 @@ export function createDiscordVitrine({scene,camera,position,materials}){
  }
  for(const y of [.94,5.16])box('Discord frame lintel',2.94,.08,.28,0,y,-.025,materials.gold);
 
- const serverID='1550007780079829022';
+ const serverID='1563369754108895284';
  const inviteURL='https://discord.gg/BvVuGvWHME';
  const widgetURL=`https://discord.com/api/guilds/${serverID}/widget.json`;
  let data=null,error=null,updatedAt=null,disposed=false,request=null;
