@@ -8,6 +8,7 @@ const moduleGate=new Promise(resolve=>releaseModule=resolve),textureGate=new Pro
 const errors=[],report={checks:[]};
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
+ await page.route('https://discord.com/api/**',route=>route.fulfill({json:{id:'1563369754108895284',name:'Exalted',channels:[],members:[],presence_count:0}}));
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  await page.route(/\/src\/entry\.js(?:\?.*)?$/,async route=>{await moduleGate;await route.continue()});
  await page.route('**/materials/limestone/2048/albedo.webp',async route=>{await textureGate;await route.continue()});
@@ -33,6 +34,7 @@ try{
  await page.waitForFunction(()=>window.hall,null,{timeout:120000});
  if(!await page.evaluate(()=>document.documentElement.dataset.appState==='loading'&&!document.querySelector('#loading').classList.contains('done')&&getComputedStyle(document.querySelector('header')).visibility==='hidden'))throw Error('Interface revealed before textures loaded');
  report.checks.push({waitingForTextures:true});
+ if(await page.evaluate(()=>window.hall.scene.getFrameId())!==0)throw Error('Scene rendered before startup textures were ready');
  releaseTexture();
  await page.waitForFunction(()=>document.documentElement.dataset.appState==='ready',null,{timeout:120000});
  report.checks.push(await page.evaluate(()=>{

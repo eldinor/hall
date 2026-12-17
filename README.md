@@ -11,13 +11,32 @@ npm install
 npm run dev
 ```
 
-Open the printed local URL. `npm run build` creates `dist/`; `npm run preview` serves that production build. This project does not automatically publish or push to GitHub.
+Open the printed local URL. `npm run build` creates `dist/`; `npm run preview` serves that production build.
+
+The app uses selective `@babylonjs/core` imports and the modular `@babylonjs/addons` HTML-mesh implementation, both pinned to 9.33.0. Required runtime registrations are listed in `src/babylon-features.js`; avoid importing the full Babylon package or package-wide barrels. After changing Babylon imports, build and run `node verify-modular-bundle.mjs` to check all three editions on WebGL and WebGPU.
+
+`index.html` now matches the current V3 feature set: RuneScape PDF display, collectible paper sheets, and the live Discord vitrine. Both pages use `data-hall-version="3"`; `data-hall-page="main"` and `data-hall-page="v3"` distinguish the published main edition from the experiment page. Scope future V3-only experiments to the latter page marker so they do not automatically change main. V2 remains the separate HTML-vitrine edition.
+
+## GitHub Pages
+
+All three entries (`index.html`, `v2.html`, and `v3.html`) are built, with relative asset paths for project hosting. The local `gh-pages` branch contains the prepared static site, including `.nojekyll`. Publishing is manual:
+
+1. Push the prepared branch: `git push origin gh-pages`.
+2. In GitHub repository settings, select **Pages > Source > Deploy from a branch**.
+3. Select **gh-pages** and **/ (root)**, then save.
+
+Publishing from a private repository requires an eligible GitHub plan. The repository visibility is not changed by this setup.
+
+- Main page: https://eldinor.github.io/hall/
+- Version 2: https://eldinor.github.io/hall/v2.html
+
+Version 2 displays the RuneScape article directly in its 3D vitrine: clicking alternates between `venez_Page_1.png` and `venez_Page_2.png`, without opening an HTML article popup. The main page retains its article popup.
 
 Drag to look; use WASD, arrow keys or the wheel to move. Hold Shift with WASD or arrow keys to run at twice the walking speed. Select an artwork to read its story. Entrance, The nave and The portal provide camera presets. Guided tour starts at the current entrance spawn, runs for 30 seconds with eased movement and four article highlights, and ends at the Portal overview (7 m before its former endpoint) with a clear view of the central pedestal and the EXALTED / Interactive 3D magazine inscription. Every pedestal and frame turns toward the visitor while staying upright. Ambient audio is optional and off initially.
 
 ## Entrance return portal
 
-Turn around at the entrance to see the open violet/cyan portal behind the spawn point. When nearby and facing it, the message "Press E to return to Sandbox" appears. Press E to open https://test6.babylonpress.org/. Moving away or looking away hides the message. The portal has no collision and walking through it does not navigate; the back wall remains solid. The ring and swirling interior reuse the exalted-sandbox portal shaders, with matching GLSL shaders for WebGL compatibility. Reduced motion freezes the portal animation. Pressing E emits `exalted:portal-entered` once before navigation; inspect `hall.entrancePortal.getState()` for its position and destination.
+Turn around at the entrance to see the open violet/cyan portal behind the spawn point. When nearby and facing it, the message "Press E to return to Sandbox" appears. Press E to open https://eldinor.github.io/exalted-sandbox/. Moving away or looking away hides the message. The portal has no collision and walking through it does not navigate; the back wall remains solid. The ring and swirling interior reuse the exalted-sandbox portal shaders, with matching GLSL shaders for WebGL compatibility. Reduced motion freezes the portal animation. Pressing E emits `exalted:portal-entered` once before navigation; inspect `hall.entrancePortal.getState()` for its position and destination.
 
 A localized, gently drifting ground-fog bank sits outside the rear wall, behind the return portal. It masks the low skybox horizon and fades upward, preserving the upper stars and the forward gallery view. Reduced motion freezes its drift. Inspect `hall.rearGroundFog.getState()`; run `node verify-rear-fog.mjs` to compare rear/forward views with fog enabled and disabled on both renderers.
 
@@ -65,6 +84,8 @@ node write-visual-report.mjs
 ```
 
 Run QA with the dev server active. `npm run qa:renderers` checks mobile resource isolation, breakpoint transitions, saved renderer selection, fallback/error paths, and both desktop backends; its WebGPU case fails if it silently falls back. `npm run qa:visual -- --backend webgpu` (or `webgl`) asserts the expected backend and records it in the report. Hardware/driver availability may prevent WebGPU validation; headless results are correctness checks, not GPU performance claims. `qa:scenes` checks local asset hashes/resolutions, rendering profiles, settings migration/persistence, article interactions, billboards, upper-window visibility, tour timing and the mobile placeholder. `qa:hardware` opens a temporary visible Chromium browser with the high-performance GPU requested. It verifies the actual renderer and measures fixed 1080p views. Run benchmarks serially with other GPU workloads closed. Headless visual capture is available through `npm run qa:visual`; its timings are not used to claim GPU performance.
+
+Startup waits for textures, scene shaders and render-target readiness before starting the render loop, then keeps the loader until the first frame is submitted. `node verify-loading.mjs` checks the loader and delayed textures. `node verify-cold-start.mjs` checks empty-cache WebGPU/WebGL startup with delayed shader downloads and an injected first-frame failure; set `HALL_URL=http://127.0.0.1:4173/` to check a production preview. Render failures stop the loop and show the error state instead of leaving the loader waiting.
 
 [Implementation and measured results](docs/VISUAL-UPGRADE.md) document the staged upgrade. Screenshots, JSON reports and an interactive comparison viewer are saved under ignored `outputs/visual/`. With the server running, open `http://127.0.0.1:5173/outputs/visual/comparison.html`.
 
